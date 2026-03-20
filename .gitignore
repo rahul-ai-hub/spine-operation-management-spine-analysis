@@ -27,6 +27,7 @@ build
 *.njsproj
 *.sln
 *.sw?
+venv/
 
 # Logs
 logs

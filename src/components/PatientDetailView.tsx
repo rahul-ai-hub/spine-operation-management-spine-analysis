@@ -24,7 +24,7 @@ const statusConfig = {
 }
 
 const priorityConfig = {
-  'urgent': { label: 'Urgent', color: 'bg-red-50 text-red-600 border-red-100' },
+  'emergency': { label: 'Emergency', color: 'bg-red-50 text-red-600 border-red-100' },
   'routine': { label: 'Routine', color: 'bg-slate-50 text-slate-600 border-slate-100' },
   'elective': { label: 'Elective', color: 'bg-[#8968CD]/10 text-[#8968CD] border-[#8968CD]/20' },
 }

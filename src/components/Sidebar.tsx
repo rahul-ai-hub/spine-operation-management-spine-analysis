@@ -1,4 +1,4 @@
-import { LayoutDashboard, Target, FileText, Settings, Layers, Scan, GraduationCap, MessageCircle, ClipboardList, Users, Upload } from 'lucide-react'
+import { LayoutDashboard, Target, FileText, Scan, GraduationCap, ClipboardList, Users, Upload } from 'lucide-react'
 
 interface SidebarProps {
   currentView: string
@@ -52,31 +52,7 @@ export default function Sidebar({ currentView, onViewChange }: SidebarProps) {
           })}
         </ul>
 
-        <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-700">
-          <h3 className="px-4 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">
-            Quick Actions
-          </h3>
-          <ul className="space-y-1">
-            <li>
-              <button className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#8968CD] dark:hover:text-[#A58BF1] rounded-xl transition-colors group">
-                <Layers className="w-5 h-5 text-slate-400 dark:text-slate-500 group-hover:text-[#8968CD]" />
-                <span className="text-sm font-medium">System Rules</span>
-              </button>
-            </li>
-            <li>
-              <button className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#8968CD] dark:hover:text-[#A58BF1] rounded-xl transition-colors group">
-                <Settings className="w-5 h-5 text-slate-400 dark:text-slate-500 group-hover:text-[#8968CD]" />
-                <span className="text-sm font-medium">Preferences</span>
-              </button>
-            </li>
-            <li>
-              <button className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#8968CD] dark:hover:text-[#A58BF1] rounded-xl transition-colors group">
-                <MessageCircle className="w-5 h-5 text-slate-400 dark:text-slate-500 group-hover:text-[#8968CD]" />
-                <span className="text-sm font-medium">Feedback</span>
-              </button>
-            </li>
-          </ul>
-        </div>
+
       </nav>
 
       {/* AI Assistant Hook */}

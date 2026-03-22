@@ -21,7 +21,7 @@ export interface Patient {
   region: string
   surgeon: string
   status: 'scheduled' | 'pre-op' | 'in-surgery' | 'post-op' | 'discharged'
-  priority: 'urgent' | 'routine' | 'elective'
+  priority: 'emergency' | 'routine' | 'elective'
   imagingStatus: 'pending' | 'uploaded' | 'analyzed'
   surgeryDate: string
   lastUpdated: string
@@ -38,7 +38,7 @@ export const initialPatients: Patient[] = [
   {
     id: '1', mrn: 'MRN-2026-0451', name: 'Rajesh Kumar', age: 52, gender: 'M',
     diagnosis: 'L4-L5 Lumbar Stenosis', region: 'Lumbar', surgeon: 'Dr. Sharma',
-    status: 'scheduled', priority: 'urgent', imagingStatus: 'analyzed',
+    status: 'post-op', priority: 'emergency', imagingStatus: 'analyzed',
     surgeryDate: '2026-03-20', lastUpdated: '2026-03-18', phone: '+91-98765-43210'
   },
   {
@@ -50,7 +50,7 @@ export const initialPatients: Patient[] = [
   {
     id: '3', mrn: 'MRN-2026-0453', name: 'Amit Singh', age: 61, gender: 'M',
     diagnosis: 'L3-S1 Degenerative Disc Disease', region: 'Lumbar', surgeon: 'Dr. Sharma',
-    status: 'in-surgery', priority: 'urgent', imagingStatus: 'analyzed',
+    status: 'post-op', priority: 'emergency', imagingStatus: 'analyzed',
     surgeryDate: '2026-03-18', lastUpdated: '2026-03-18', phone: '+91-98765-43212'
   },
   {
@@ -77,7 +77,7 @@ export const initialPatients: Patient[] = [
   {
     id: '6', mrn: 'MRN-2026-0456', name: 'Meena Reddy', age: 55, gender: 'F',
     diagnosis: 'T12 Compression Fracture', region: 'Thoracic', surgeon: 'Dr. Sharma',
-    status: 'scheduled', priority: 'urgent', imagingStatus: 'pending',
+    status: 'post-op', priority: 'emergency', imagingStatus: 'pending',
     surgeryDate: '2026-03-19', lastUpdated: '2026-03-18', phone: '+91-98765-43215'
   },
   {
@@ -98,13 +98,13 @@ export const initialPatients: Patient[] = [
   {
     id: '8', mrn: 'MRN-2026-0458', name: 'Kavita Joshi', age: 49, gender: 'F',
     diagnosis: 'Lumbar Spinal Stenosis L3-L4', region: 'Lumbar', surgeon: 'Dr. Sharma',
-    status: 'pre-op', priority: 'routine', imagingStatus: 'analyzed',
+    status: 'post-op', priority: 'routine', imagingStatus: 'analyzed',
     surgeryDate: '2026-03-21', lastUpdated: '2026-03-17', phone: '+91-98765-43217'
   },
   {
     id: '9', mrn: 'MRN-2026-0459', name: 'Rahul Verma', age: 58, gender: 'M',
     diagnosis: 'C3-C5 Cervical Myelopathy', region: 'Cervical', surgeon: 'Dr. Sharma',
-    status: 'scheduled', priority: 'urgent', imagingStatus: 'uploaded',
+    status: 'post-op', priority: 'emergency', imagingStatus: 'uploaded',
     surgeryDate: '2026-03-19', lastUpdated: '2026-03-18', phone: '+91-98765-43218'
   },
   {

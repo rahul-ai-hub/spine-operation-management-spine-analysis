@@ -148,6 +148,10 @@ function App() {
             <UploadImage 
               patientList={patientList} 
               onBack={() => setCurrentView('patient-worklist')}
+              onViewPlan={(id) => {
+                setSelectedPatient(id)
+                setCurrentView('planning')
+              }}
             />
           )}
           {currentView === 'instrument-analysis' && (

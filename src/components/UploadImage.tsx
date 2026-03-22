@@ -8,6 +8,7 @@ import { Patient } from '../data/mockPatients'
 interface UploadImageProps {
   patientList: Patient[]
   onBack?: () => void
+  onViewPlan?: (patientId: string) => void
 }
 
 interface UploadedFile {
@@ -23,7 +24,7 @@ interface UploadedFile {
   preview?: string
 }
 
-const recentUploads: UploadedFile[] = [
+const initialUploads: UploadedFile[] = [
   { id: '1', name: 'rajesh_kumar_xray_lateral.dcm', size: '12.4 MB', type: 'DICOM', patient: 'Rajesh Kumar', imageType: 'X-Ray', region: 'Lumbar', date: '2026-03-18', status: 'complete' },
   { id: '2', name: 'priya_patel_ct_spine.dcm', size: '245 MB', type: 'DICOM', patient: 'Priya Patel', imageType: 'CT Scan', region: 'Thoracic', date: '2026-03-17', status: 'complete' },
   { id: '3', name: 'amit_singh_mri_lumbar.dcm', size: '180 MB', type: 'DICOM', patient: 'Amit Singh', imageType: 'MRI', region: 'Lumbar', date: '2026-03-16', status: 'complete' },
@@ -31,7 +32,9 @@ const recentUploads: UploadedFile[] = [
   { id: '5', name: 'vikram_desai_ct_cervical.dcm', size: '198 MB', type: 'DICOM', patient: 'Vikram Desai', imageType: 'CT Scan', region: 'Cervical', date: '2026-03-15', status: 'complete' },
 ]
 
-export default function UploadImage({ patientList, onBack }: UploadImageProps) {
+export default function UploadImage({ patientList, onBack, onViewPlan }: UploadImageProps) {
+  const [recentUploads, setRecentUploads] = useState<UploadedFile[]>(initialUploads)
+  const [showToast, setShowToast] = useState(false)
   const [isDragOver, setIsDragOver] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const [selectedPatient, setSelectedPatient] = useState('')
@@ -79,8 +82,30 @@ export default function UploadImage({ patientList, onBack }: UploadImageProps) {
           clearInterval(interval)
           setTimeout(() => {
             setUploading(false)
+            
+            // Add uploaded files to the list
+            const newUploads = selectedFiles.map((file, i) => ({
+              id: Date.now().toString() + i,
+              name: file.name,
+              size: formatFileSize(file.size),
+              type: file.name.endsWith('.dcm') ? 'DICOM' : file.name.endsWith('.nii') || file.name.endsWith('.nii.gz') ? 'NIfTI' : 'JPEG',
+              patient: selectedPatient,
+              imageType: imageType === 'xray' ? 'X-Ray' : imageType === 'ct' ? 'CT Scan' : imageType === 'mri' ? 'MRI' : 'DICOM Series',
+              region: bodyRegion || 'Not specified',
+              date: new Date().toISOString().split('T')[0],
+              status: 'complete' as const
+            }))
+            setRecentUploads(prev => [...newUploads, ...prev])
+            
             setSelectedFiles([])
             setUploadProgress(0)
+            setSelectedPatient('')
+            setImageType('')
+            setBodyRegion('')
+            setNotes('')
+            
+            setShowToast(true)
+            setTimeout(() => setShowToast(false), 3000)
           }, 500)
           return 100
         }
@@ -303,7 +328,16 @@ export default function UploadImage({ patientList, onBack }: UploadImageProps) {
                     {file.status === 'complete' ? 'Complete' : file.status}
                   </span>
                   <div className="flex items-center gap-1">
-                    <button className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors group" title="View">
+                    <button 
+                      className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors group" 
+                      title="View"
+                      onClick={() => {
+                        if (onViewPlan) {
+                          const patient = patientList.find(p => p.name === file.patient)
+                          if (patient) onViewPlan(patient.id)
+                        }
+                      }}
+                    >
                       <Eye className="w-4 h-4 text-slate-400 group-hover:text-sky-500 transition-colors" />
                     </button>
                     <button className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors group" title="Delete">
@@ -317,6 +351,20 @@ export default function UploadImage({ patientList, onBack }: UploadImageProps) {
 
         </div>
       </div>
+      {/* Toast Notification */}
+      {showToast && (
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="bg-sky-600 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-sky-400/30">
+            <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+              <CheckCircle2 className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <p className="font-bold text-sm">Upload Successful</p>
+              <p className="text-[10px] text-white/70">Images have been added to the patient's record</p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

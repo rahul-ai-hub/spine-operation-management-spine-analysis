@@ -41,8 +41,8 @@ export default function Header({ isDarkMode, onToggleDarkMode }: HeaderProps) {
               <Activity className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-white drop-shadow-sm">SpineSense</h1>
-              <p className="text-[11px] text-purple-200/80 dark:text-slate-400 font-semibold tracking-wide font-sans mt-0.5">Intelligent Insights for Smarter Surgery</p>
+              <h1 className="text-xl font-bold tracking-tight text-white drop-shadow-sm">SpineCare</h1>
+              <p className="text-[11px] text-purple-200/80 dark:text-slate-400 font-semibold tracking-wide font-sans mt-0.5">Smarter surgery. Better recovery.</p>
             </div>
           </div>
         </div>

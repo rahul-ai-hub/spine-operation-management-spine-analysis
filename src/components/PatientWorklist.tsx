@@ -9,7 +9,8 @@ import { jsPDF } from 'jspdf'
 
 import { Patient } from '../data/mockPatients'
 
-const TODAY_DATE = '2026-03-19'
+const _today = new Date()
+const TODAY_DATE = `${_today.getFullYear()}-${String(_today.getMonth() + 1).padStart(2, '0')}-${String(_today.getDate()).padStart(2, '0')}`
 const statusConfig = {
   'scheduled': { label: 'Scheduled', color: 'bg-[#8968CD]/10 text-[#8968CD]', icon: Calendar },
   'pre-op': { label: 'Pre-Op', color: 'bg-amber-100 text-amber-700', icon: Clock },
@@ -19,7 +20,7 @@ const statusConfig = {
 }
 
 const priorityConfig = {
-  'urgent': { label: 'Urgent', color: 'text-red-600' },
+  'emergency': { label: 'Emergency', color: 'text-red-600' },
   'routine': { label: 'Routine', color: 'text-slate-500' },
   'elective': { label: 'Elective', color: 'text-[#8968CD]' },
 }
@@ -131,13 +132,16 @@ export default function PatientWorklist({ patientList, setPatientList, onSelectP
       const matchesSearch = searchQuery === '' ||
         p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.mrn.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.diagnosis.toLowerCase().includes(searchQuery.toLowerCase())
+        p.diagnosis.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.status.toLowerCase().replace('-', ' ').includes(searchQuery.toLowerCase()) ||
+        p.priority.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.imagingStatus.toLowerCase().includes(searchQuery.toLowerCase())
       
       let matchesFilter = true
       if (statusFilter === 'all') matchesFilter = true
       else if (statusFilter === 'today') matchesFilter = p.surgeryDate === TODAY_DATE
       else if (statusFilter === 'pending-imaging') matchesFilter = p.imagingStatus === 'pending'
-      else if (statusFilter === 'urgent') matchesFilter = p.priority === 'urgent'
+      else if (statusFilter === 'emergency') matchesFilter = p.priority === 'emergency'
       else matchesFilter = p.status === statusFilter
 
       const matchesRegion = regionFilter === 'all' || p.region === regionFilter
@@ -149,7 +153,7 @@ export default function PatientWorklist({ patientList, setPatientList, onSelectP
       else if (sortField === 'surgeryDate') cmp = a.surgeryDate.localeCompare(b.surgeryDate)
       else if (sortField === 'status') cmp = a.status.localeCompare(b.status)
       else if (sortField === 'priority') {
-        const order = { urgent: 0, routine: 1, elective: 2 }
+        const order = { emergency: 0, routine: 1, elective: 2 }
         cmp = order[a.priority] - order[b.priority]
       }
       return sortAsc ? cmp : -cmp
@@ -159,7 +163,7 @@ export default function PatientWorklist({ patientList, setPatientList, onSelectP
     total: patientList.length,
     todaySurgeries: patientList.filter(p => p.surgeryDate === TODAY_DATE).length,
     pendingImaging: patientList.filter(p => p.imagingStatus === 'pending').length,
-    urgent: patientList.filter(p => p.priority === 'urgent').length,
+    emergency: patientList.filter(p => p.priority === 'emergency').length,
   }), [patientList])
 
   const viewingPatient = useMemo(() => 
@@ -240,15 +244,15 @@ export default function PatientWorklist({ patientList, setPatientList, onSelectP
             </div>
           </div>
           <div 
-            onClick={() => setStatusFilter('urgent')}
-            className={`flex items-center gap-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg px-4 py-3 border transition-all cursor-pointer hover:shadow-md ${statusFilter === 'urgent' ? 'border-red-500 ring-1 ring-red-500' : 'border-slate-200 dark:border-slate-700'}`}
+            onClick={() => setStatusFilter('emergency')}
+            className={`flex items-center gap-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg px-4 py-3 border transition-all cursor-pointer hover:shadow-md ${statusFilter === 'emergency' ? 'border-red-500 ring-1 ring-red-500' : 'border-slate-200 dark:border-slate-700'}`}
           >
             <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
               <Flag className="w-5 h-5 text-red-600 dark:text-red-400" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-slate-800 dark:text-white">{stats.urgent}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Urgent Cases</p>
+              <p className="text-2xl font-bold text-slate-800 dark:text-white">{stats.emergency}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Emergency Cases</p>
             </div>
           </div>
         </div>
@@ -260,7 +264,7 @@ export default function PatientWorklist({ patientList, setPatientList, onSelectP
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by name, MRN, or diagnosis..."
+            placeholder="Search name, MRN, diagnosis, status, priority, or imaging..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#8968CD] focus:border-transparent transition-colors"
@@ -348,7 +352,7 @@ export default function PatientWorklist({ patientList, setPatientList, onSelectP
                     className={`hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors ${isViewing ? 'bg-[#8968CD]/5 dark:bg-[#8968CD]/10' : ''}`}
                   >
                     <td className="px-4 py-3">
-                      {patient.priority === 'urgent' && (
+                      {patient.priority === 'emergency' && (
                         <Flag className="w-4 h-4 text-red-500 fill-red-500" />
                       )}
                     </td>
@@ -512,7 +516,7 @@ export default function PatientWorklist({ patientList, setPatientList, onSelectP
                       value={formData.priority} onChange={e => setFormData({...formData, priority: e.target.value as any})}
                       className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#8968CD] transition-colors"
                     >
-                      <option value="urgent">Urgent</option>
+                      <option value="emergency">Emergency</option>
                       <option value="routine">Routine</option>
                       <option value="elective">Elective</option>
                     </select>

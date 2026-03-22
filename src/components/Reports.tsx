@@ -318,7 +318,7 @@ export default function Reports({ patientList: _patientList }: ReportsProps) {
       doc.line(15, 280, 195, 280)
       doc.setFontSize(9)
       doc.setTextColor(148, 163, 184)
-      doc.text('Confidential Clinical Document - Spine AI Operation Management', 105, 285, { align: 'center' })
+      doc.text('Confidential Clinical Document - SpineCare | Smarter Surgery. Better Recovery.', 105, 285, { align: 'center' })
 
       const fileName = `${report.patient.replace(/\s+/g, '_')}_${report.type}_${report.date}.pdf`
       doc.save(fileName)

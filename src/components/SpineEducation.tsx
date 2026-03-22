@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   BookOpen, Search, ChevronRight, ChevronDown,
   Bone, Activity, Camera, Ruler,
-  HelpCircle, GraduationCap, Info, Monitor, Box
+  HelpCircle, GraduationCap, Info, Monitor, Box, CheckCircle2, X
 } from 'lucide-react'
 import {
   spineRegions, vertebraeData, anatomicalStructures,

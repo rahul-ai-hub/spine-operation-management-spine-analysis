@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Activity, Bell, Settings, User, Search, Sun, Moon, LogOut } from 'lucide-react'
+import { Activity, Bell, Settings, User, Sun, Moon, LogOut } from 'lucide-react'
 
 interface HeaderProps {
   isDarkMode: boolean
@@ -47,16 +47,7 @@ export default function Header({ isDarkMode, onToggleDarkMode }: HeaderProps) {
           </div>
         </div>
 
-        <div className="flex-1 max-w-xl mx-8">
-          <div className="relative group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-purple-200/50 transition-colors group-focus-within:text-white" />
-            <input
-              type="text"
-              placeholder="Search patients, studies, or plans..."
-              className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-purple-200/40 focus:outline-none focus:ring-2 focus:ring-purple-400/30 focus:border-purple-400/50 focus:bg-white/10 transition-all shadow-inner"
-            />
-          </div>
-        </div>
+
 
         <div className="flex items-center gap-3">
           <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-white/10 border border-white/20 rounded-full backdrop-blur-sm">

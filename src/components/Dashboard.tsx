@@ -16,7 +16,8 @@ const themeClasses: Record<string, { bg: string, text: string }> = {
   amber: { bg: 'bg-amber-100', text: 'text-amber-600' },
 }
 
-const TODAY_DATE = '2026-03-19'
+const today = new Date()
+const TODAY_DATE = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
 export default function Dashboard({ patientList, onSelectPatient, onViewChange, onFilterChange }: DashboardProps) {
   const [recentPage, setRecentPage] = useState(0)
@@ -149,11 +150,11 @@ export default function Dashboard({ patientList, onSelectPatient, onViewChange, 
                 <h3 className="font-bold text-slate-800 dark:text-white tracking-tight">Today's Schedule</h3>
                 <div className="flex items-center gap-1.5 px-3 py-1 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700 rounded-full">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{new Date(TODAY_DATE).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{today.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                 </div>
               </div>
               <div className="space-y-4">
-                {patientList.filter(p => p.status === 'scheduled' && p.surgeryDate === TODAY_DATE).slice(0, 3).map((patient, idx) => (
+                {patientList.filter(p => (p.status === 'scheduled' || p.status === 'pre-op') && p.surgeryDate === TODAY_DATE).slice(0, 3).map((patient, idx) => (
                   <div 
                     key={patient.id}
                     className="flex gap-4 p-4 bg-slate-50/50 dark:bg-slate-900/40 hover:bg-sky-50 dark:hover:bg-[#8968CD]/10 transition-all duration-300 border border-slate-100 dark:border-slate-700 hover:border-sky-100 dark:hover:border-[#8968CD]/30 rounded-2xl cursor-pointer shadow-sm hover:shadow-md group transition-colors"
@@ -176,7 +177,7 @@ export default function Dashboard({ patientList, onSelectPatient, onViewChange, 
                     </div>
                   </div>
                 ))}
-                {patientList.filter(p => p.status === 'scheduled' && p.surgeryDate === TODAY_DATE).length === 0 && (
+                {patientList.filter(p => (p.status === 'scheduled' || p.status === 'pre-op') && p.surgeryDate === TODAY_DATE).length === 0 && (
                   <p className="text-sm text-slate-500 text-center py-8 bg-slate-50/50 dark:bg-slate-900/50 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">No surgeries scheduled for today.</p>
                 )}
               </div>

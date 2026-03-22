@@ -3,11 +3,13 @@ import {
   FileText, Search, Filter, Download, Share2, Eye, CheckCircle2,
   Edit3, Calendar, ChevronDown, BarChart3, ClipboardCheck, Stethoscope,
   Printer, TrendingUp, PieChart as PieChartIcon, LineChart as LineChartIcon,
-  ArrowUpRight, ChevronLeft, ChevronRight, Clock, FileCheck2
+  ArrowUpRight, ChevronLeft, ChevronRight, Clock, FileCheck2,
+  Activity, Heart, Timer, AlertTriangle, MapPin, Zap
 } from 'lucide-react'
 import { 
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip, 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, Legend 
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, Legend,
+  AreaChart, Area, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis
 } from 'recharts'
 import { jsPDF } from 'jspdf'
 import { Patient } from '../data/mockPatients'
@@ -53,6 +55,75 @@ const aiTrendsData = [
   { day: 'Sat', accuracy: 97, confidence: 93 },
   { day: 'Sun', accuracy: 98, confidence: 95 },
 ]
+
+// Surgery Outcome Success Rate by Type
+const surgeryOutcomeData = [
+  { type: 'Lumbar Fusion', excellent: 58, good: 24, fair: 12, poor: 6 },
+  { type: 'Disc Replacement', excellent: 62, good: 26, fair: 9, poor: 3 },
+  { type: 'Decompression', excellent: 70, good: 20, fair: 7, poor: 3 },
+  { type: 'Kyphoplasty', excellent: 64, good: 22, fair: 10, poor: 4 },
+  { type: 'Scoliosis Corr.', excellent: 55, good: 28, fair: 13, poor: 4 },
+]
+
+// Diagnoses by Spinal Region
+const diagnosisByRegionData = [
+  { region: 'Cervical\n(C1–C7)', stenosis: 18, disc: 22, fracture: 5, deformity: 8 },
+  { region: 'Thoracic\n(T1–T12)', stenosis: 10, disc: 8, fracture: 12, deformity: 15 },
+  { region: 'Lumbar\n(L1–L5)', stenosis: 35, disc: 30, fracture: 8, deformity: 12 },
+  { region: 'Sacral\n(S1–S5)', stenosis: 5, disc: 4, fracture: 3, deformity: 2 },
+]
+
+// Average Procedure Duration (minutes)
+const procedureDurationData = [
+  { name: 'Lumbar Fusion', avg: 245, min: 180, max: 310 },
+  { name: 'Disc Replacement', avg: 155, min: 120, max: 200 },
+  { name: 'Decompression', avg: 90, min: 60, max: 130 },
+  { name: 'Kyphoplasty', avg: 70, min: 45, max: 95 },
+  { name: 'ACDF', avg: 130, min: 90, max: 175 },
+  { name: 'Scoliosis Corr.', avg: 320, min: 260, max: 390 },
+]
+
+// Patient Recovery (Average Pain Score 0-10, lower=better)
+const recoveryTimelineData = [
+  { week: 'Pre-op', lumbar: 7.8, cervical: 7.2, thoracic: 6.5 },
+  { week: 'Week 1', lumbar: 5.5, cervical: 4.8, thoracic: 4.2 },
+  { week: 'Week 2', lumbar: 4.3, cervical: 3.9, thoracic: 3.5 },
+  { week: 'Week 4', lumbar: 3.2, cervical: 2.8, thoracic: 2.6 },
+  { week: 'Week 8', lumbar: 2.1, cervical: 1.9, thoracic: 1.8 },
+  { week: 'Week 12', lumbar: 1.5, cervical: 1.3, thoracic: 1.2 },
+  { week: 'Week 24', lumbar: 0.9, cervical: 0.8, thoracic: 0.7 },
+]
+
+// Monthly Complication Rates (%)
+const complicationRateData = [
+  { month: 'Sep', rate: 4.2, target: 3.0 },
+  { month: 'Oct', rate: 3.8, target: 3.0 },
+  { month: 'Nov', rate: 3.5, target: 3.0 },
+  { month: 'Dec', rate: 3.1, target: 3.0 },
+  { month: 'Jan', rate: 2.9, target: 3.0 },
+  { month: 'Feb', rate: 2.7, target: 3.0 },
+  { month: 'Mar', rate: 2.4, target: 3.0 },
+]
+
+// Report Turnaround Time (days draft→signed)
+const turnaroundData = [
+  { type: 'Surgical Plan', days: 1.2 },
+  { type: 'Analysis', days: 0.8 },
+  { type: 'Post-Op', days: 2.1 },
+  { type: 'Follow-Up', days: 1.5 },
+]
+
+// Spine Level Involvement Radar (relative frequency across the practice)
+const spineRadarData = [
+  { level: 'C1-C3', cases: 12 },
+  { level: 'C4-C7', cases: 38 },
+  { level: 'T1-T6', cases: 18 },
+  { level: 'T7-T12', cases: 22 },
+  { level: 'L1-L3', cases: 30 },
+  { level: 'L4-S1', cases: 55 },
+]
+
+
 
 const reports: Report[] = [
   {
@@ -468,44 +539,285 @@ export default function Reports({ patientList: _patientList }: ReportsProps) {
               </div>
             </div>
 
-            {/* AI Performance Line Chart */}
-            <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-[#8968CD]/10 rounded-xl flex items-center justify-center">
-                    <LineChartIcon className="w-5 h-5 text-[#8968CD]" />
+            {/* ── NEW ROW 1: Surgery Outcomes + Diagnosis by Region ── */}
+            <div className="grid grid-cols-2 gap-6">
+              {/* Surgery Outcome Success Rate – Stacked Bar */}
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-emerald-100 dark:bg-emerald-900/20 rounded-xl flex items-center justify-center">
+                      <Heart className="w-4 h-4 text-emerald-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-800 dark:text-white text-sm">Surgery Outcome Success Rate</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">% by procedure type</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-bold text-slate-800 dark:text-white">AI Model Performance</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Accuracy & Confidence trends over last 7 days</p>
-                  </div>
+                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 px-2.5 py-1 rounded-full">Outcomes</span>
                 </div>
-                <div className="flex gap-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-[#8968CD]"></div>
-                    <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Accuracy</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-[#A58BF1]"></div>
-                    <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Confidence</span>
-                  </div>
+                <div className="h-60">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={surgeryOutcomeData} layout="vertical" margin={{ left: 10, right: 10 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+                      <XAxis type="number" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} domain={[0, 100]} unit="%" />
+                      <YAxis dataKey="type" type="category" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 11}} width={90} />
+                      <Tooltip
+                        contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                        formatter={(val: number, name: string) => [`${val}%`, name.charAt(0).toUpperCase() + name.slice(1)]}
+                      />
+                      <Legend iconType="circle" iconSize={8} />
+                      <Bar dataKey="excellent" stackId="a" fill="#10b981" name="Excellent" />
+                      <Bar dataKey="good" stackId="a" fill="#6ee7b7" name="Good" />
+                      <Bar dataKey="fair" stackId="a" fill="#fcd34d" name="Fair" />
+                      <Bar dataKey="poor" stackId="a" fill="#f87171" name="Poor" radius={[0, 4, 4, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
-              <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={aiTrendsData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} dy={10} />
-                    <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} domain={[80, 100]} />
-                    <Tooltip 
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                    />
-                    <Line type="monotone" dataKey="accuracy" stroke="#8968CD" strokeWidth={3} dot={{ r: 4, fill: '#8968CD', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 6 }} />
-                    <Line type="monotone" dataKey="confidence" stroke="#A58BF1" strokeWidth={3} strokeDasharray="5 5" dot={{ r: 4, fill: '#A58BF1', strokeWidth: 2, stroke: '#fff' }} />
-                  </LineChart>
-                </ResponsiveContainer>
+
+              {/* Diagnosis Distribution by Spinal Region */}
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center">
+                      <MapPin className="w-4 h-4 text-blue-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-800 dark:text-white text-sm">Diagnosis by Spinal Region</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Case distribution by region & pathology</p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-bold text-blue-600 bg-blue-50 dark:bg-blue-900/20 px-2.5 py-1 rounded-full">Cases</span>
+                </div>
+                <div className="h-60">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={diagnosisByRegionData} margin={{ left: 0, right: 10 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                      <XAxis dataKey="region" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 11}} />
+                      <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} />
+                      <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
+                      <Legend iconType="circle" iconSize={8} />
+                      <Bar dataKey="stenosis" stackId="b" fill="#8968CD" name="Stenosis" />
+                      <Bar dataKey="disc" stackId="b" fill="#A58BF1" name="Disc Disease" />
+                      <Bar dataKey="fracture" stackId="b" fill="#fbbf24" name="Fracture" />
+                      <Bar dataKey="deformity" stackId="b" fill="#34d399" name="Deformity" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </div>
             </div>
+
+            {/* ── NEW ROW 2: Complication Rate + Patient Recovery ── */}
+            <div className="grid grid-cols-2 gap-6">
+              {/* Complication Rate Trend – Area Chart */}
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-red-100 dark:bg-red-900/20 rounded-xl flex items-center justify-center">
+                      <AlertTriangle className="w-4 h-4 text-red-500" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-800 dark:text-white text-sm">Complication Rate Trend</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Monthly % vs 3% target benchmark</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 text-emerald-600 text-xs font-bold bg-emerald-50 dark:bg-emerald-900/20 px-2 py-1 rounded-lg">
+                    ↘ −1.8% in 6 months
+                  </div>
+                </div>
+                <div className="h-60">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={complicationRateData}>
+                      <defs>
+                        <linearGradient id="compGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#f87171" stopOpacity={0.3}/>
+                          <stop offset="95%" stopColor="#f87171" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} />
+                      <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} unit="%" domain={[0, 6]} />
+                      <Tooltip
+                        contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                        formatter={(val: number, name: string) => [`${val}%`, name === 'rate' ? 'Complication Rate' : 'Target']}
+                      />
+                      <Legend iconType="circle" iconSize={8} formatter={(v) => v === 'rate' ? 'Complication Rate' : 'Target (3%)'} />
+                      <Area type="monotone" dataKey="rate" stroke="#f87171" strokeWidth={2.5} fill="url(#compGrad)" dot={{ r: 4, fill: '#f87171', stroke: '#fff', strokeWidth: 2 }} />
+                      <Line type="monotone" dataKey="target" stroke="#94a3b8" strokeWidth={2} strokeDasharray="6 4" dot={false} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Patient Recovery Timeline – Line Chart */}
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-[#8968CD]/10 rounded-xl flex items-center justify-center">
+                      <Activity className="w-4 h-4 text-[#8968CD]" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-800 dark:text-white text-sm">Patient Recovery Timeline</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Avg pain score (0–10) post-op by region</p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-bold text-[#8968CD] bg-[#8968CD]/10 px-2.5 py-1 rounded-full">24-Week</span>
+                </div>
+                <div className="h-60">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={recoveryTimelineData}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                      <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} />
+                      <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} domain={[0, 10]} />
+                      <Tooltip
+                        contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                        formatter={(val: number, name: string) => [`${val} / 10`, name.charAt(0).toUpperCase() + name.slice(1)]}
+                      />
+                      <Legend iconType="circle" iconSize={8} formatter={(v) => v.charAt(0).toUpperCase() + v.slice(1)} />
+                      <Line type="monotone" dataKey="lumbar" stroke="#8968CD" strokeWidth={2.5} dot={{ r: 3, fill: '#8968CD', stroke: '#fff', strokeWidth: 2 }} />
+                      <Line type="monotone" dataKey="cervical" stroke="#A58BF1" strokeWidth={2.5} strokeDasharray="5 5" dot={{ r: 3, fill: '#A58BF1', stroke: '#fff', strokeWidth: 2 }} />
+                      <Line type="monotone" dataKey="thoracic" stroke="#34d399" strokeWidth={2.5} strokeDasharray="2 3" dot={{ r: 3, fill: '#34d399', stroke: '#fff', strokeWidth: 2 }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+
+            {/* ── NEW ROW 3: Procedure Duration + Turnaround + Spine Radar ── */}
+            <div className="grid grid-cols-3 gap-6">
+              {/* Average Procedure Duration */}
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors col-span-2">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-amber-100 dark:bg-amber-900/20 rounded-xl flex items-center justify-center">
+                      <Timer className="w-4 h-4 text-amber-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-800 dark:text-white text-sm">Average Procedure Duration</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Mean OR time in minutes by procedure</p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-bold text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-2.5 py-1 rounded-full">OR Time</span>
+                </div>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={procedureDurationData} margin={{ left: 0, right: 10 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 11}} />
+                      <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} unit=" min" />
+                      <Tooltip
+                        contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                        formatter={(val: number, name: string) => [`${val} min`, name === 'avg' ? 'Avg Duration' : name === 'min' ? 'Min' : 'Max']}
+                      />
+                      <Legend iconType="circle" iconSize={8} formatter={(v) => v === 'avg' ? 'Avg Duration' : v === 'min' ? 'Min' : 'Max'} />
+                      <Bar dataKey="min" fill="#e2e8f0" name="min" radius={[4, 4, 0, 0]} barSize={18} />
+                      <Bar dataKey="avg" fill="#f59e0b" name="avg" radius={[4, 4, 0, 0]} barSize={18} />
+                      <Bar dataKey="max" fill="#fcd34d" name="max" radius={[4, 4, 0, 0]} barSize={18} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Report Turnaround Time */}
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-purple-100 dark:bg-purple-900/20 rounded-xl flex items-center justify-center">
+                      <Zap className="w-4 h-4 text-purple-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-800 dark:text-white text-sm">Report Turnaround</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Avg days draft → signed</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={turnaroundData} layout="vertical" margin={{ left: 10, right: 20 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+                      <XAxis type="number" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11}} unit="d" />
+                      <YAxis dataKey="type" type="category" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 11}} width={80} />
+                      <Tooltip
+                        contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                        formatter={(val: number) => [`${val} days`, 'Turnaround']}
+                      />
+                      <Bar dataKey="days" fill="#8968CD" radius={[0, 6, 6, 0]} barSize={20} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+
+            {/* ── NEW ROW 4: Spine Level Radar + AI Performance ── */}
+            <div className="grid grid-cols-2 gap-6">
+              {/* Spine Level Involvement – Radar Chart */}
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-indigo-100 dark:bg-indigo-900/20 rounded-xl flex items-center justify-center">
+                      <Stethoscope className="w-4 h-4 text-indigo-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-800 dark:text-white text-sm">Spine Level Involvement</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Case frequency per spinal segment</p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-bold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 px-2.5 py-1 rounded-full">Radar</span>
+                </div>
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RadarChart data={spineRadarData} cx="50%" cy="50%" outerRadius="70%">
+                      <PolarGrid stroke="#e2e8f0" />
+                      <PolarAngleAxis dataKey="level" tick={{fill: '#64748b', fontSize: 12}} />
+                      <PolarRadiusAxis angle={30} domain={[0, 60]} tick={{fill: '#94a3b8', fontSize: 10}} />
+                      <Radar name="Cases" dataKey="cases" stroke="#8968CD" fill="#8968CD" fillOpacity={0.25} strokeWidth={2} />
+                      <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} formatter={(val: number) => [`${val} cases`, 'Volume']} />
+                    </RadarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* AI Performance Line Chart (existing, moved here) */}
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-[#8968CD]/10 rounded-xl flex items-center justify-center">
+                      <LineChartIcon className="w-4 h-4 text-[#8968CD]" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-800 dark:text-white text-sm">AI Model Performance</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Accuracy & Confidence – last 7 days</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#8968CD]"></div>
+                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Accuracy</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#A58BF1]"></div>
+                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Confidence</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={aiTrendsData}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                      <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} dy={10} />
+                      <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} domain={[80, 100]} unit="%" />
+                      <Tooltip 
+                        contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                        formatter={(val: number, name: string) => [`${val}%`, name.charAt(0).toUpperCase() + name.slice(1)]}
+                      />
+                      <Line type="monotone" dataKey="accuracy" stroke="#8968CD" strokeWidth={3} dot={{ r: 4, fill: '#8968CD', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 6 }} />
+                      <Line type="monotone" dataKey="confidence" stroke="#A58BF1" strokeWidth={3} strokeDasharray="5 5" dot={{ r: 4, fill: '#A58BF1', strokeWidth: 2, stroke: '#fff' }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+
           </div>
         ) : (
           <div className="flex gap-6 animate-in fade-in slide-in-from-right-4 duration-500">
